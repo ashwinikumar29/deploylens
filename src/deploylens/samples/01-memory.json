@@ -1,0 +1,22 @@
+{
+  "title": "Out-of-memory restart",
+  "description": "A restarting API, an OOM termination, and a rollout that stopped progressing.",
+  "files": [
+    {
+      "name": "pods.json",
+      "content": "{\n  \"apiVersion\": \"v1\",\n  \"kind\": \"PodList\",\n  \"items\": [\n    {\n      \"apiVersion\": \"v1\",\n      \"kind\": \"Pod\",\n      \"metadata\": {\n        \"name\": \"api-demo\",\n        \"namespace\": \"demo\",\n        \"uid\": \"api-demo-uid\"\n      },\n      \"spec\": {\n        \"containers\": [\n          {\n            \"name\": \"api\",\n            \"image\": \"example/demo-api:v2\",\n            \"resources\": {\n              \"limits\": {\n                \"memory\": \"128Mi\"\n              }\n            }\n          }\n        ]\n      },\n      \"status\": {\n        \"phase\": \"Running\",\n        \"containerStatuses\": [\n          {\n            \"name\": \"api\",\n            \"restartCount\": 4,\n            \"ready\": false,\n            \"state\": {\n              \"waiting\": {\n                \"reason\": \"CrashLoopBackOff\",\n                \"message\": \"back-off restarting failed container\"\n              }\n            },\n            \"lastState\": {\n              \"terminated\": {\n                \"reason\": \"OOMKilled\",\n                \"exitCode\": 137,\n                \"startedAt\": \"2026-10-28T10:00:00Z\",\n                \"finishedAt\": \"2026-10-28T10:02:10Z\"\n              }\n            }\n          }\n        ]\n      }\n    }\n  ]\n}"
+    },
+    {
+      "name": "deployment.json",
+      "content": "{\n  \"apiVersion\": \"apps/v1\",\n  \"kind\": \"Deployment\",\n  \"metadata\": {\n    \"name\": \"checkout-api\",\n    \"namespace\": \"demo\"\n  },\n  \"status\": {\n    \"conditions\": [\n      {\n        \"type\": \"Progressing\",\n        \"status\": \"False\",\n        \"reason\": \"ProgressDeadlineExceeded\",\n        \"message\": \"ReplicaSet checkout-api has timed out progressing.\",\n        \"lastUpdateTime\": \"2026-10-28T10:12:00Z\"\n      }\n    ]\n  }\n}"
+    },
+    {
+      "name": "events.json",
+      "content": "{\n  \"apiVersion\": \"v1\",\n  \"kind\": \"EventList\",\n  \"items\": [\n    {\n      \"apiVersion\": \"v1\",\n      \"kind\": \"Event\",\n      \"metadata\": {\n        \"name\": \"backoff\",\n        \"namespace\": \"demo\"\n      },\n      \"involvedObject\": {\n        \"kind\": \"Pod\",\n        \"name\": \"api-demo\",\n        \"namespace\": \"demo\",\n        \"uid\": \"api-demo-uid\"\n      },\n      \"type\": \"Warning\",\n      \"reason\": \"BackOff\",\n      \"message\": \"Back-off restarting failed container api\",\n      \"lastTimestamp\": \"2026-10-28T10:02:12Z\"\n    }\n  ]\n}"
+    },
+    {
+      "name": "previous.log",
+      "content": "2026-10-28T10:00:01Z INFO Application started\n2026-10-28T10:02:09Z WARNING Memory allocation pressure before process termination\n"
+    }
+  ]
+}

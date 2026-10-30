@@ -1,0 +1,10 @@
+{
+  "title": "Image pull failure",
+  "description": "A new release cannot start because its image cannot be downloaded.",
+  "files": [
+    {
+      "name": "pod.json",
+      "content": "{\n  \"apiVersion\": \"v1\",\n  \"kind\": \"Pod\",\n  \"metadata\": {\n    \"name\": \"api-demo\",\n    \"namespace\": \"demo\",\n    \"uid\": \"api-demo-uid\"\n  },\n  \"spec\": {\n    \"containers\": [\n      {\n        \"name\": \"api\",\n        \"image\": \"example/demo-api:v2\"\n      }\n    ]\n  },\n  \"status\": {\n    \"phase\": \"Pending\",\n    \"containerStatuses\": [\n      {\n        \"name\": \"api\",\n        \"ready\": false,\n        \"restartCount\": 0,\n        \"state\": {\n          \"waiting\": {\n            \"reason\": \"ImagePullBackOff\",\n            \"message\": \"Failed to pull image example/demo-api:missing-tag: manifest unknown\"\n          }\n        }\n      }\n    ]\n  }\n}"
+    }
+  ]
+}

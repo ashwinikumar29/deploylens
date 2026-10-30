@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Investigate Kubernetes failures with evidence, context, and clear next steps."
+    />
+    <title>DeployLens · Incident workspace</title>
+    <link rel="icon" href="/static/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/style.css" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="/"
+        ><img
+          src="/static/logo.svg"
+          alt=""
+          width="34"
+          height="34"
+        />DeployLens<span class="version">0.1</span></a
+      >
+      <div class="workspace-label">YOUR WORKSPACE</div>
+      <button class="nav-item active" id="new-investigation">
+        <span aria-hidden="true">+</span> New investigation
+      </button>
+      <div class="history-heading">
+        RECENT INVESTIGATIONS <span id="history-count">0</span>
+      </div>
+      <nav id="history" aria-label="Recent investigations">
+        <p class="muted small">Your investigations will appear here.</p>
+      </nav>
+      <div class="sidebar-footer">
+        <span class="status-dot"></span> Runs locally. No AI key needed.<a
+          href="/docs"
+          target="_blank"
+          rel="noreferrer"
+          >API documentation ↗</a
+        >
+      </div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <span
+          >Workspace <span class="crumb">/</span> Incident investigation</span
+        ><span class="local-tag"
+          ><span class="status-dot"></span> SNAPSHOT ANALYSIS</span
+        >
+      </header>
+      <div class="mobile-history-bar">
+        <label for="mobile-history">Saved investigations</label
+        ><select id="mobile-history">
+          <option value="">Choose a recent report</option>
+        </select>
+      </div>
+      <div class="main-content">
+        <section class="hero">
+          <div class="eyebrow">FROM SYMPTOM TO EVIDENCE</div>
+          <h1>Make sense of<br />the failure.</h1>
+          <p>
+            Connect Kubernetes events, container states, and logs.<br
+              class="desktop-break"
+            />
+            See what happened, what it could mean, and what to check next.
+          </p>
+        </section>
+        <section
+          class="upload-panel"
+          id="input-panel"
+          aria-labelledby="input-heading"
+        >
+          <div class="panel-title">
+            <div>
+              <span class="step">01</span>
+              <h2 id="input-heading">Bring the evidence</h2>
+            </div>
+            <span class="muted small">JSON · YAML · LOG · TXT</span>
+          </div>
+          <label for="incident-title" class="field-label"
+            >Investigation name</label
+          >
+          <input
+            id="incident-title"
+            type="text"
+            maxlength="160"
+            placeholder="e.g. Checkout API · failed production rollout"
+            autocomplete="off"
+          />
+          <label class="drop-zone" id="drop-zone" for="file-input">
+            <span class="upload-icon" aria-hidden="true">↥</span>
+            <strong
+              >Drop diagnostic files here, or
+              <span class="teal-text">browse files</span></strong
+            >
+            <span class="muted small"
+              >Up to 16 files · 200 KB each · 1 MB total</span
+            >
+            <input
+              id="file-input"
+              type="file"
+              multiple
+              accept=".json,.yaml,.yml,.log,.txt"
+              class="visually-hidden"
+            />
+          </label>
+          <div id="file-list" class="file-list" aria-live="polite"></div>
+          <div class="upload-bottom">
+            <p class="muted small">
+              Use Pod, Event, and Deployment exports.<br />Leave out
+              credentials, Secret, and ConfigMap objects.
+            </p>
+            <button id="analyze-button" class="button primary" disabled>
+              Investigate files <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </section>
+        <div id="error" class="error-banner" role="alert" hidden></div>
+        <section id="sample-section" aria-labelledby="sample-heading">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">EXPLORE THE WORKFLOW</span>
+              <h2 id="sample-heading">Start with a real-world scenario</h2>
+            </div>
+            <span class="muted small"
+              >Synthetic data. Reproducible results.</span
+            >
+          </div>
+          <div id="samples" class="sample-grid"></div>
+        </section>
+        <section id="results" hidden aria-labelledby="result-title">
+          <div class="result-heading">
+            <div>
+              <span class="eyebrow">INVESTIGATION REPORT</span>
+              <h2 id="result-title"></h2>
+              <p id="result-summary" class="muted"></p>
+            </div>
+            <div class="export-buttons">
+              <a id="export-md" class="button secondary" download>↓ Markdown</a
+              ><a id="export-json" class="button secondary" download>↓ JSON</a>
+            </div>
+          </div>
+          <div class="metrics" id="metrics"></div>
+          <div class="report-workspace">
+            <div class="report-main">
+              <div class="tabs" role="tablist" aria-label="Report views">
+                <button
+                  class="tab selected"
+                  role="tab"
+                  aria-selected="true"
+                  id="findings-tab"
+                  aria-controls="findings-view"
+                  data-view="findings"
+                >
+                  Findings</button
+                ><button
+                  class="tab"
+                  role="tab"
+                  aria-selected="false"
+                  id="timeline-tab"
+                  aria-controls="timeline-view"
+                  data-view="timeline"
+                >
+                  Timeline</button
+                ><button
+                  class="tab"
+                  role="tab"
+                  aria-selected="false"
+                  id="sources-tab"
+                  aria-controls="sources-view"
+                  data-view="sources"
+                >
+                  Sources
+                </button>
+              </div>
+              <div
+                id="findings-view"
+                role="tabpanel"
+                aria-labelledby="findings-tab"
+              >
+                <div class="filter-row">
+                  <span class="muted small">OBSERVATIONS & NEXT STEPS</span
+                  ><select
+                    id="severity-filter"
+                    aria-label="Filter findings by severity"
+                  >
+                    <option value="all">All severities</option>
+                    <option value="critical">Critical</option>
+                    <option value="warning">Warning</option>
+                  </select>
+                </div>
+                <div id="findings"></div>
+              </div>
+              <div
+                id="timeline-view"
+                role="tabpanel"
+                aria-labelledby="timeline-tab"
+                hidden
+              >
+                <p class="view-note">
+                  UTC timestamps from the supplied snapshot. Unknown times
+                  appear last.
+                </p>
+                <div id="timeline"></div>
+              </div>
+              <div
+                id="sources-view"
+                role="tabpanel"
+                aria-labelledby="sources-tab"
+                hidden
+              >
+                <p class="view-note">
+                  Only derived reports are saved. Original uploaded files are
+                  not retained.
+                </p>
+                <div id="sources"></div>
+              </div>
+            </div>
+            <aside class="report-aside">
+              <div class="aside-icon" aria-hidden="true">◎</div>
+              <h3>
+                Evidence first.<br />
+                Assumptions visible.
+              </h3>
+              <p>
+                Observations describe the supplied data. Possible explanations
+                guide your investigation; they are not proven root causes.
+              </p>
+              <div class="aside-divider"></div>
+              <h4>ANALYSIS NOTES</h4>
+              <ul id="warnings"></ul>
+              <p class="small muted">
+                Credential masking is best effort. Review exported reports
+                before sharing.
+              </p>
+              <button id="delete-incident" class="text-button">
+                Delete this investigation
+              </button>
+            </aside>
+          </div>
+        </section>
+        <footer class="page-footer">
+          <span
+            >DeployLens <span class="muted">/</span> Clarity for the next
+            step.</span
+          ><span>Python powered · Deterministic diagnostics</span>
+        </footer>
+      </div>
+    </main>
+    <div id="busy" class="busy-overlay" role="status" hidden>
+      <span class="spinner"></span><span>Connecting the evidence…</span>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "title": "Missing configuration",
+  "description": "A container cannot start because a referenced configuration object is missing.",
+  "files": [
+    {
+      "name": "pod.json",
+      "content": "{\n  \"apiVersion\": \"v1\",\n  \"kind\": \"Pod\",\n  \"metadata\": {\n    \"name\": \"api-demo\",\n    \"namespace\": \"demo\",\n    \"uid\": \"api-demo-uid\"\n  },\n  \"spec\": {\n    \"containers\": [\n      {\n        \"name\": \"api\",\n        \"image\": \"example/demo-api:v2\"\n      }\n    ]\n  },\n  \"status\": {\n    \"phase\": \"Pending\",\n    \"containerStatuses\": [\n      {\n        \"name\": \"api\",\n        \"ready\": false,\n        \"state\": {\n          \"waiting\": {\n            \"reason\": \"CreateContainerConfigError\",\n            \"message\": \"configmap \\\"application-settings\\\" not found\"\n          }\n        }\n      }\n    ]\n  }\n}"
+    }
+  ]
+}

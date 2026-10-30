@@ -1,0 +1,14 @@
+{
+  "title": "Readiness probe failure",
+  "description": "The container is running, but its readiness endpoint is not accepting traffic.",
+  "files": [
+    {
+      "name": "pod.json",
+      "content": "{\n  \"apiVersion\": \"v1\",\n  \"kind\": \"Pod\",\n  \"metadata\": {\n    \"name\": \"api-demo\",\n    \"namespace\": \"demo\",\n    \"uid\": \"api-demo-uid\"\n  },\n  \"spec\": {\n    \"containers\": [\n      {\n        \"name\": \"api\",\n        \"image\": \"example/demo-api:v2\"\n      }\n    ]\n  },\n  \"status\": {\n    \"phase\": \"Running\",\n    \"containerStatuses\": [\n      {\n        \"name\": \"api\",\n        \"ready\": false,\n        \"restartCount\": 0,\n        \"state\": {\n          \"running\": {\n            \"startedAt\": \"2026-10-28T10:00:00Z\"\n          }\n        }\n      }\n    ]\n  }\n}"
+    },
+    {
+      "name": "events.json",
+      "content": "{\n  \"apiVersion\": \"v1\",\n  \"kind\": \"EventList\",\n  \"items\": [\n    {\n      \"apiVersion\": \"v1\",\n      \"kind\": \"Event\",\n      \"metadata\": {\n        \"name\": \"readiness\",\n        \"namespace\": \"demo\"\n      },\n      \"involvedObject\": {\n        \"kind\": \"Pod\",\n        \"name\": \"api-demo\",\n        \"namespace\": \"demo\",\n        \"uid\": \"api-demo-uid\"\n      },\n      \"type\": \"Warning\",\n      \"reason\": \"Unhealthy\",\n      \"message\": \"Readiness probe failed: Get http://10.0.0.8:8080/ready: connection refused\",\n      \"lastTimestamp\": \"2026-10-28T10:00:03Z\"\n    }\n  ]\n}"
+    }
+  ]
+}

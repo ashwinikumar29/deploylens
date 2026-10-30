@@ -1,0 +1,14 @@
+{
+  "title": "Insufficient capacity",
+  "description": "A pending worker has no node that satisfies the scheduler requirements.",
+  "files": [
+    {
+      "name": "pod.json",
+      "content": "{\n  \"apiVersion\": \"v1\",\n  \"kind\": \"Pod\",\n  \"metadata\": {\n    \"name\": \"worker-demo\",\n    \"namespace\": \"demo\",\n    \"uid\": \"worker-demo-uid\"\n  },\n  \"spec\": {\n    \"containers\": [\n      {\n        \"name\": \"api\",\n        \"image\": \"example/demo-api:v2\"\n      }\n    ]\n  },\n  \"status\": {\n    \"phase\": \"Pending\",\n    \"conditions\": [\n      {\n        \"type\": \"PodScheduled\",\n        \"status\": \"False\",\n        \"reason\": \"Unschedulable\"\n      }\n    ]\n  }\n}"
+    },
+    {
+      "name": "events.json",
+      "content": "{\n  \"apiVersion\": \"v1\",\n  \"kind\": \"EventList\",\n  \"items\": [\n    {\n      \"apiVersion\": \"v1\",\n      \"kind\": \"Event\",\n      \"metadata\": {\n        \"name\": \"capacity\",\n        \"namespace\": \"demo\"\n      },\n      \"involvedObject\": {\n        \"kind\": \"Pod\",\n        \"name\": \"worker-demo\",\n        \"namespace\": \"demo\",\n        \"uid\": \"worker-demo-uid\"\n      },\n      \"type\": \"Warning\",\n      \"reason\": \"FailedScheduling\",\n      \"message\": \"0/3 nodes are available: 3 Insufficient cpu.\",\n      \"lastTimestamp\": \"2026-10-28T11:03:02Z\"\n    }\n  ]\n}"
+    }
+  ]
+}
